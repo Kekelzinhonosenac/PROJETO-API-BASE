@@ -62,7 +62,7 @@ const produtoController = {
         }
 
     },
-    listarProdutoPorCodigo: async (req, res) =>{
+    listarPorCodigo: async (req, res) =>{
         try {
             const { codigo } = req.params;
 
@@ -78,6 +78,75 @@ const produtoController = {
             return res.json({
                 sucesso: true,
                 produto
+            })
+        } catch (error) {
+            return res.status(500).json({sucesso: false, erro: error.message})
+        }
+    },
+    listarProdutoPorId: async (req, res) =>{
+        try {
+            const { id } = req.params;
+
+            const produto = await produtoModel.findUnique({
+                where: {id: Number(id)}
+            })
+            if(!produto){
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: 'Produto não encontrado!'
+                });
+            }
+            return res.json({
+                sucesso: true,
+                produto
+            })
+        } catch (error) {
+            return res.status(500).json({sucesso: false, erro: error.message})
+        }
+    },
+    listarPorNome: async (req, res) =>{
+        try {
+            const { nome } = req.params;
+
+            const produtos = await produtoModel.findMany({
+                where: {
+                    nome: {
+                        contains: String(nome).toUpperCase()
+                    }
+                }
+            })
+            if(produtos.length === 0){
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: 'Produto não encontrado!'
+                });
+            }
+            return res.json({
+                sucesso: true,
+                total: produtos.length,
+                produtos
+            })
+        } catch (error) {
+            return res.status(500).json({sucesso: false, erro: error.message})
+        }
+    },
+    listarPorCategoria: async (req, res) =>{
+        try {
+            const { categoriaId } = req.params;
+
+            const produtos = await produtoModel.findMany({
+                where: {categoriaId: Number(categoriaId)}
+            })
+            if(produtos.length === 0){
+                return res.status(404).json({
+                    sucesso: false,
+                    mensagem: 'Nenhum produto encontrado para essa categoria!'
+                });
+            }
+            return res.json({
+                sucesso: true,
+                total: produtos.length,
+                produtos
             })
         } catch (error) {
             return res.status(500).json({sucesso: false, erro: error.message})
